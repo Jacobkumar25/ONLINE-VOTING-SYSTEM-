@@ -1,85 +1,310 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Online Voting System</title>
-    <style>
-        body {
-            font-family: Arial;
-            text-align: center;
-            background-color: #f4f4f4;
-        }
-        .container {
-            background: white;
-            padding: 20px;
-            margin: 50px auto;
-            width: 300px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px gray;
-        }
-        button {
-            padding: 10px;
-            margin-top: 10px;
-            width: 100%;
-            cursor: pointer;
-        }
-    </style>
+<meta charset="UTF-8">
+<title>Smart Voting System Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(-45deg, #667eea, #764ba2, #6dd5ed, #2193b0);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+    text-align: center;
+    margin: 0;
+    color: #333;
+}
+
+/* Animated Background */
+@keyframes gradientBG {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+.dark {
+    background: #121212;
+    color: white;
+}
+
+/* Glass Container */
+.container {
+    max-width: 400px;
+    margin: 30px auto;
+    padding: 20px;
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    animation: fadeIn 1s ease;
+}
+
+/* Fade Animation */
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+/* Toggle */
+.toggle {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 10px;
+    border: none;
+    background: #000;
+    color: white;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* Search */
+input {
+    width: 90%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+/* Candidate Cards */
+.card {
+    background: rgba(255,255,255,0.8);
+    padding: 15px;
+    margin: 10px;
+    border-radius: 15px;
+    transition: 0.3s;
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from {transform: translateY(40px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+
+.card:hover {
+    transform: scale(1.05) rotate(1deg);
+}
+
+/* Avatar */
+.avatar {
+    font-size: 40px;
+}
+
+/* Vote Button */
+.vote {
+    padding: 10px 20px;
+    border: none;
+    background: linear-gradient(45deg, #00c6ff, #0072ff);
+    color: white;
+    border-radius: 20px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Ripple Effect */
+.vote::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    background: rgba(255,255,255,0.5);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: 0.5s;
+}
+
+.vote:active::after {
+    width: 200px;
+    height: 200px;
+}
+
+/* Results */
+.result-bar {
+    height: 20px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #00f260, #0575e6);
+    transition: width 1s ease;
+}
+
+/* Timer */
+.timer {
+    font-size: 18px;
+    margin: 10px;
+    font-weight: bold;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    margin: 120px auto;
+    width: 250px;
+    border-radius: 15px;
+    animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+    from {transform: scale(0.5);}
+    to {transform: scale(1);}
+}
+
+</style>
 </head>
+
 <body>
 
+<button class="toggle" onclick="toggleMode()">🌙</button>
+
+<h1>🗳️ Smart Voting System PRO</h1>
+<div class="timer" id="timer"></div>
+
 <div class="container">
-    <h2>🗳️ Online Voting</h2>
 
-    <form id="voteForm">
-        <label><input type="radio" name="candidate" value="A"> Candidate A</label><br>
-        <label><input type="radio" name="candidate" value="B"> Candidate B</label><br>
-        <label><input type="radio" name="candidate" value="C"> Candidate C</label><br><br>
+<input type="text" placeholder="Search..." onkeyup="filterCandidates()" id="search">
 
-        <button type="submit">Vote</button>
-    </form>
+<div id="candidates"></div>
 
-    <p id="message"></p>
+<h2>📊 Live Results</h2>
+<div id="results"></div>
 
-    <h3>Results</h3>
-    <p id="results"></p>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <p id="confirmText"></p>
+    <button onclick="confirmVote()">Confirm</button>
+  </div>
 </div>
 
 <script>
-    let votes = {
-        A: 0,
-        B: 0,
-        C: 0
-    };
+let candidates = [
+    {name: "Alice", votes: 0, avatar:"👩"},
+    {name: "Bob", votes: 0, avatar:"🧑"},
+    {name: "Charlie", votes: 0, avatar:"👨"},
+    {name: "David", votes: 0, avatar:"👨‍💼"}
+];
 
-    let hasVoted = false;
+let selected = null;
+let voted = localStorage.getItem("voted");
 
-    document.getElementById("voteForm").addEventListener("submit", function(e) {
-        e.preventDefault();
+if(localStorage.getItem("votes")){
+    candidates = JSON.parse(localStorage.getItem("votes"));
+}
 
-        if (hasVoted) {
-            document.getElementById("message").innerText = "You have already voted!";
-            return;
-        }
-
-        let selected = document.querySelector('input[name="candidate"]:checked');
-
-        if (!selected) {
-            document.getElementById("message").innerText = "Please select a candidate!";
-            return;
-        }
-
-        votes[selected.value]++;
-        hasVoted = true;
-
-        document.getElementById("message").innerText = "Vote submitted successfully!";
-        displayResults();
+function displayCandidates(list = candidates){
+    let html = "";
+    list.forEach((c,i)=>{
+        html += `
+        <div class="card">
+            <div class="avatar">${c.avatar}</div>
+            <h3>${c.name}</h3>
+            <button class="vote" onclick="openModal(${i})">Vote</button>
+        </div>`;
     });
+    document.getElementById("candidates").innerHTML = html;
+}
 
-    function displayResults() {
-        document.getElementById("results").innerHTML =
-            "A: " + votes.A + " votes<br>" +
-            "B: " + votes.B + " votes<br>" +
-            "C: " + votes.C + " votes";
+function openModal(i){
+    if(voted){
+        alert("Already voted!");
+        return;
     }
+    selected = i;
+    document.getElementById("modal").style.display="block";
+    document.getElementById("confirmText").innerText="Vote for "+candidates[i].name+"?";
+}
+
+function confirmVote(){
+    candidates[selected].votes++;
+    localStorage.setItem("votes", JSON.stringify(candidates));
+    localStorage.setItem("voted", true);
+
+    document.getElementById("modal").style.display="none";
+    showResults();
+    confetti();
+}
+
+function showResults(){
+    let total = candidates.reduce((s,c)=>s+c.votes,0);
+    let html="";
+    candidates.forEach(c=>{
+        let percent = total ? (c.votes/total*100).toFixed(1):0;
+        html+=`
+        <div>${c.name} (${c.votes})</div>
+        <div class="result-bar">
+            <div class="fill" style="width:${percent}%"></div>
+        </div>`;
+    });
+    document.getElementById("results").innerHTML=html;
+}
+
+function filterCandidates(){
+    let val=document.getElementById("search").value.toLowerCase();
+    let filtered=candidates.filter(c=>c.name.toLowerCase().includes(val));
+    displayCandidates(filtered);
+}
+
+function toggleMode(){
+    document.body.classList.toggle("dark");
+}
+
+let time=60;
+setInterval(()=>{
+    if(time>=0){
+        document.getElementById("timer").innerText="⏳ "+time+"s left";
+        time--;
+    }
+},1000);
+
+/* Confetti */
+function confetti(){
+    for(let i=0;i<80;i++){
+        let d=document.createElement("div");
+        d.style.position="fixed";
+        d.style.width="8px";
+        d.style.height="8px";
+        d.style.background=`hsl(${Math.random()*360},100%,50%)`;
+        d.style.top="0";
+        d.style.left=Math.random()*window.innerWidth+"px";
+        document.body.appendChild(d);
+
+        let fall=setInterval(()=>{
+            d.style.top=(parseInt(d.style.top)+5)+"px";
+            if(parseInt(d.style.top)>window.innerHeight){
+                clearInterval(fall);
+                d.remove();
+            }
+        },20);
+    }
+}
+
+displayCandidates();
+showResults();
 </script>
 
 </body>
